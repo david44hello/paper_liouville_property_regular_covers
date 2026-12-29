@@ -1,0 +1,55 @@
+# Guide to the Lean 4 Formalization
+
+This guide explains the file structure, proof strategy, explicit external hypotheses, unproved paper steps, and verification commands for the Lean 4 formalization of *The Liouville Property of a Regular Cover Can Depend on the Metric: Answering a Question of Saloff-Coste (2004)* (version 1, partial formalization).
+
+The comments above the compared theorems name the main hypotheses; the full list is the Lean statement below each comment. All other comments of the library, also those at the head of a file, are short descriptions. They do not always repeat each hypothesis. What is proved is the Lean statement below the comment.
+
+## 1. Repository Layout
+
+- `LiouvilleRegularCovers/Defs.lean`: Core definitions used by the headline statements — the free product of involutions `W9` and `T3`, elementary amenable / locally finite / virtually abelian groups, symmetric exponential-tail laws `ExpTailSymmetricLaw`, Shannon entropy and `EntropyCriterion`, the two lines `Λ_red` and `Λ_blue` with harmonic coordinate `lineH` and conductance ratio `conductanceRatio`, combs `Comb` and labelled combs `LabelledComb` over `𝔽₂`, finite linear-involution systems `FiniteSystem` with D'Ambrosio's `[DA]` inputs, the i.i.d. path space `pathMeasure` and return matrices `rootReturnMatrix`, the geometric interface structures (`CoverResolventSystem`, `DirichletMinimizerData`, `ManifoldCoverBridge`), and `PropDichotomyHypothesis` (the explicit typed statement of Proposition 4.1, Section 4).
+- `LiouvilleRegularCovers/Witnesses.lean`: Compiled non-vacuous witnesses inhabiting six core structures (`W9`, `ExpTailSymmetricLaw`, `Comb`, `LabelledComb`, `CoverResolventSystem`, and `DirichletMinimizerData`); note `witnessLabelledComb` uses identity labels and a one-dimensional fibre, and `witnessCoverResolventSystem` uses the discrete group `W9` with counting measure and `P = {1}` rather than a manifold.
+- `LiouvilleRegularCovers/Proofs/ElementaryAmenable.lean`: Self-contained proofs of (1) locally finite normal subgroup with virtually abelian quotient implies elementary amenable, (2) `[DA]` Lemma 5.3 for finite-dimensional `𝔽₂`-spaces `W', D'` (`da53_rank_bound`), (3) Kesten's `2√2 / 3` quadratic-form bound on `T3 →₀ ℝ` (`kesten_T3_quadratic_form`), (4) one-sided McDiarmid on `Fin n → α` (`Fintype α`, `∑ c_i² > 0`, `finite_mcdiarmid`), and (5) finite Shannon entropy of pushforwards of `ExpTailSymmetricLaw` (`pushforwardLaw_summable_negMulLog`, `walk_entropy_criterion`, bridging `EntropyCriterion` to `IsWalkLiouville`).
+- `LiouvilleRegularCovers/Proofs/LineConductance.lean`: Unconditional proof of Lemma 2.2 (`lem:line`) — symmetry of `lineP`, positivity of `lineParityFlip` and `lineSigmaSq`, harmonicity and uniqueness (`lineH_unique`) of `lineH`, constant variance `σ_c²`, and the flux identity `D_c(μ) = σ_c² / 2`.
+- `LiouvilleRegularCovers/Proofs/CombBasic.lean`: Unconditional proof of Lemma 3.1 (`lem:basic`) — Dirichlet form comparison `η E₁ ≤ E ≤ M₂ E₁`, recurrence and unit expected excursion visits, exponential tail for distant tip label applications (as a bound on the Bochner integral; integrability is not stated in the Lean statement), and Green function / hitting-probability bounds.
+- `LiouvilleRegularCovers/Proofs/CombHitMarks.lean`: Unconditional proofs of Lemma 3.2 (`lem:hit`, excursion hitting probability `D_c(μ) / l` for `l ≥ l₀(μ)` and `log² l ≤ r ≤ l/4`) and Lemma 3.3 (`lem:marks`, coupling of excursion words with i.i.d. marks on `T^+` excursions for `T ≥ T₀(μ)`, `1 ≤ u ≤ T^{1/100}`, and a batch configuration as in Section 3.3).
+- `LiouvilleRegularCovers/Proofs/WalksEntropy.lean`: Hidden-bit lower entropy bound (`walksMarked_entropy`) for the non-Liouville direction of Theorem 2.5.
+- `LiouvilleRegularCovers/Proofs/WalksRemoval.lean`: Self-contained proof of D'Ambrosio's element-removal criterion (`walks_remove_element`, `[DA]` Lemma 2.3) via conditional entropy and Markov/Pinsker bounds.
+- `LiouvilleRegularCovers/Proofs/WalksRange.lean`: Self-contained proof of the variational range bound (`walks_range_variational`, `[DA]` Lemma 3.3) giving `O(n^{1/2})` expected range on linear-growth Schreier graphs and `O(n^{3/4})` expected range on any comb (`walks_range_comb`).
+- `LiouvilleRegularCovers/Proofs/WalksModels.lean`: Construction of the nine local models `ModelGroup` (`1 M_root + 4 M_tip + 4 M_att`), `qHat : W9 →* ModelGroup`, finite-support kernel containment (`qHat_ker_mem_fin`), and invariance under `{s_5, s_8, s_9}` (`walks_models_kill_special`).
+- `LiouvilleRegularCovers/Proofs/WalksDescent.lean`: Complete three-step Liouville descent `Fin_0 → Fin → Γ̂ → {s_5, s_8, s_9}` (`walksK1_kill`, `walksK2_kill`, `walks_special_invariant_main`).
+- `LiouvilleRegularCovers/Proofs/GroupWalks.lean`: Proof of Theorem 2.5 (`thm_walks`, given `PropDichotomyHypothesis`, `DA22Hypothesis`, and `EntropyCriterion`) — quotient `Γ = W9 ⧸ R`, linear lower bound on `H(X_n)` (`walksEntropy_lower`) giving `¬IsWalkLiouville` on `M1` via `EntropyCriterion`, direct Choquet–Deny proof of `IsWalkLiouville` on `M2` via `D_∞³`, and the locally finite normal subgroup with virtually abelian quotient.
+- `LiouvilleRegularCovers/Proofs/BrownianBridge.lean`: Proofs of `renewalLaw_is_expTailSymmetric`, `prop_discrete` (`U`-Liouville `↔` walk-Liouville), `prop_conductance`, and abstract `lem_metrics` assuming this paper's own Section 1–2.2 steps in `CoverResolventSystem`, `DirichletMinimizerData`, `ManifoldCoverBridge`, and `(family, hred, hblue)` (omitting `d ≥ 2`, `M = #^9 ℝP^d`, and `π₁(M) ↠ W9`).
+- `LiouvilleRegularCovers/Paper/Statements.lean`: Ten headline declarations (covering eleven numbered paper results: `theorem_main_and_corollary`, `theorem_general`, `theorem_walks`, `proposition_discrete`, `lemma_line`, `proposition_conductance`, `lemma_metrics`, `lemma_comb_basic`, `lemma_comb_hit`, `lemma_comb_marks`), with the six geometric results stated as abstract counterparts assuming this paper's own Section 1–2.2 steps.
+- `PrintAxioms.lean`: Prints the Lean types and kernel axiom footprints of all ten verified declarations and four of the six witnesses (`witness_W9_nonabelian`, `witnessLaw`, `witnessCoverResolventSystem`, `witnessDirichletMinimizerData`; omits `witnessComb` and `witnessLabelledComb`).
+
+## 2. Scope and Explicit Hypotheses (External Inputs and Unproved Paper Steps; Zero Custom Axioms)
+
+Every external theorem, unproved internal proposition, and assumed Section 1–2.2 geometric step is passed as an explicit typed hypothesis; no custom axiom appears anywhere in the repository.
+
+### A. Unconditional Discrete Random-Walk Core (Zero External Hypotheses)
+
+- `lemma_line` (Lemma 2.2), `lemma_comb_basic` (Lemma 3.1a,b,c — with part (b) stated as a bound on the Bochner integral without stating integrability), `lemma_comb_hit` (Lemma 3.2), and `lemma_comb_marks` (Lemma 3.3) are proved directly from Lean's three standard axioms.
+
+### B. Explicit Discrete-Walk Hypotheses Used by Section 5 (`theorem_walks`, `theorem_general`, `theorem_main_and_corollary`)
+
+- `PropDichotomyHypothesis` (Proposition 4.1, `prop:dichotomy`, Section 4 of this paper): Not proved yet in this repository (nor is its inductive stage lemma Proposition 4.6, `prop:stage`); assumed as an explicit typed hypothesis supplying the sparse `m`-separated labelled combs used by `theorem_walks`. (Lemmas 3.1, 3.2, and 3.3, the finite-dimensional `𝔽₂` case of Lemma 4.5, Kesten's `2√2 / 3` quadratic-form bound on `T3 →₀ ℝ`, and one-sided McDiarmid on `Fin n → α` for `Fintype α` with `∑ c_i² > 0` are proved unconditionally in Lean.)
+- `DA22Hypothesis`: D'Ambrosio (`hexagon:2612.08566v1`), Lemma 2.2 (paper Lemma 4.4) — subadditivity and limit formula for `(1/n) E[dim ∑_{0 ≤ t < n} X_t S]` on linear walks over `𝔽₂`, and persistence of zero limit under left shifts when the step support generates the group as a submonoid.
+- `EntropyCriterion`: Kaimanovich–Vershik (1983) and Derriennic (1980) — for a countable group `Γ` and any probability measure `ν` of finite Shannon entropy whose support generates `Γ` as a submonoid, `(Γ, ν)` is Liouville if and only if its asymptotic entropy `lim_{n → ∞} H(ν^{*n}) / n` is zero. (Finite Shannon entropy and submonoid generation for the image of any `μ ∈ ℳ` are proved in `ElementaryAmenable.lean`.)
+
+### C. Geometric Interface and Assumed Section 1–2.2 Paper Steps (`proposition_discrete`, `proposition_conductance`, `lemma_metrics`, `theorem_general`, `theorem_main_and_corollary`)
+
+Because Mathlib v4.37.1 does not formalize the Laplace–Beltrami operator, harmonic functions on Riemannian covers, or manifold Brownian motion, the geometric layer is formalized as abstract counterparts conditionally on three explicit typed structures in `Defs.lean` that assume Karlsson–Ledrappier and this paper's own Section 1–2.2 analytic and topological steps:
+
+- `CoverResolventSystem`: Interface whose fields `u_lower_P` (uniform cell minorization) and `u_exp_moment` (uniform exponential distance moment) assume own steps argued/proved in Section 2 and Proposition 2.1 of this paper (alongside the cover measure space `(X, ν)`, `W9` deck action, fundamental domain `P`, and quasi-isometry lower bound `qi_lower`). From these fields, `BrownianBridge.lean` proves `renewalLaw_is_expTailSymmetric` (`μ_g ∈ ℳ`) and `prop_discrete` (`U`-Liouville iff `(Γ, μ_g)` walk-Liouville; harmonic ↔ `U`-invariant is assumed separately).
+- `DirichletMinimizerData S c`: Assumes this paper's own Section 1 steps (existence of a measurable `W9`-equivariant `H(γ x) = A^c_γ H(x)` `U`-harmonic minimizer `H` with bounded oscillation on `P`, and positive energy `E_c > 0` / `energy_pos`) and Proposition 2.3's own step `green_variance` (`(1/volP) ∫_P ∫_X u(x,y) (H(y)-H(x))^2 = 2 E_c / volP`); `energy` is an abstract positive number tied to `H` only by `green_variance`, not defined as the Dirichlet integral minimum (1.1). From these fields, `BrownianBridge.lean` proves `prop_conductance` (`D_c(μ_g) = E_c / (ε volP)` and `ψ(μ_g) = Ψ(g)`).
+- `ManifoldCoverBridge` (plus `(family, hred, hblue)` with a constant `c_blue > 0` in `lemma_metrics` / `theorem_main_and_corollary`): Assumes Karlsson–Ledrappier (`[KL]`, Theorem 0.1, `karlsson_ledrappier`) together with this paper's own steps `liouville_iff_U_liouville` (Proposition 2.1), the tube-stretching bounds `hred`/`hblue` (with `c_blue > 0`, Lemma 2.4), and an abstract `W9`-cover omitting `d ≥ 2`, `M = #^9 ℝP^d`, and `π₁(M) ↠ W9` (Section 2.2); both `IsCoverLiouville` (linked to the walk only through `liouville_iff_U_liouville`) and `HasZeroBrownianSpeed` (linked via `karlsson_ledrappier`) are abstract predicates.
+
+## 3. Verification
+
+From the `lean/` directory with Lean `v4.37.1` installed (`elan`), run:
+
+```bash
+./scripts/check.sh
+```
+
+This scans all proof files for forbidden tokens, builds `LiouvilleRegularCovers`, and prints `PrintAxioms.lean` (printing axioms rather than failing on unexpected ones). Independent kernel verification uses `lake comparator` (comparing `RegistryChallenge.lean` against the compiled solution) and `nanoda`.

@@ -1,0 +1,22 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "LiouvilleRegularCovers.Paper.theorem_main_and_corollary",
+    "LiouvilleRegularCovers.Paper.theorem_general",
+    "LiouvilleRegularCovers.Paper.theorem_walks",
+    "LiouvilleRegularCovers.Paper.proposition_discrete",
+    "LiouvilleRegularCovers.Paper.lemma_line",
+    "LiouvilleRegularCovers.Paper.proposition_conductance",
+    "LiouvilleRegularCovers.Paper.lemma_metrics",
+    "LiouvilleRegularCovers.Paper.lemma_comb_basic",
+    "LiouvilleRegularCovers.Paper.lemma_comb_hit",
+    "LiouvilleRegularCovers.Paper.lemma_comb_marks"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
