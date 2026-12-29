@@ -1,0 +1,24 @@
+# The Liouville Property of a Regular Cover Can Depend on the Metric: Answering a Question of Saloff-Coste (2004)
+
+**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** `v1` (2026-12-29)  
+**Permanent record:** https://mathpreprints.org/VKQFB.JDHNL  
+**Preprint (Zenodo, v1):** https://doi.org/10.5281/zenodo.25754603  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25754602
+
+## Abstract
+
+A Riemannian manifold is Liouville if its bounded harmonic functions are constant. Saloff-Coste asked in 2004 whether, for a regular cover of a closed manifold, this property depends on the metric that is lifted from the base. We show that it does. For every $d\ge 2$ there are two metrics on the connected sum of nine copies of $\mathbb{R}P^d$ and a regular cover of it such that the cover carries nonconstant bounded harmonic functions for the first lifted metric and is Liouville for the second. Brownian motion on this cover has positive speed for the first metric and speed zero for the second. The proof extends a recent construction of D'Ambrosio for Cayley graphs from walks with nearest neighbour steps to all symmetric walks with full support and exponential tails. Two such laws can be separated on a common quotient, in either order, as soon as a certain ratio of two effective conductances differs. For Brownian motion this ratio is a ratio of two Dirichlet energies on the base.
+
+## Contents
+
+- `paper/liouville_property_regular_covers_v1.pdf`: the paper (v1, 14 pages).
+- `paper/liouville_property_regular_covers_v1.tex`: its LaTeX source.
+- `SHA256SUMS`: checksums of the files.
+
+## License
+
+- The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+
+<!-- TIMESTAMP_PROOFS_START -->
+<!-- TIMESTAMP_PROOFS_END -->
